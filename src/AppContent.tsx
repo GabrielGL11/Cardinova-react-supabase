@@ -12,6 +12,9 @@ import { Home } from './layout/Home';
 import { Login } from './layout/Login';
 import { RegistroPaciente } from './layout/RegistroPaciente';
 import { Equipo } from './layout/Equipo';
+import { HorariosMedicos } from './components/HorariosMedicos';
+import { ConsultaMedica } from './components/ConsultaMedica';
+import { MisConsultas } from './components/MisConsultas';
 
 export function AppContent() {
     const context = useContext(CitasContext);
@@ -79,10 +82,22 @@ export function AppContent() {
                 <Route path="/medico/mis-registros" element={isLoggedIn && userData?.rol === 'medico' ? <MisRegistros /> : <Navigate to="/login" />} />
                 <Route path="/medico/mis-registros/:id" element={isLoggedIn && userData?.rol === 'medico' ? <DetalleCita /> : <Navigate to="/login" />} />
 
-                <Route path="/cita" element={<Proximamente titulo="Cita Médica" />} />
-                <Route path="/recomendacion" element={<Proximamente titulo="Recomendaciones" />} />
+                {/* Horarios de todos los médicos (público) */}
+                <Route path="/horarios" element={<HorariosMedicos />} />
+
+                {/* Consulta médica: el médico la llena y la envía; el paciente solo la recibe */}
+                <Route path="/consulta" element={
+                    !isLoggedIn ? <Navigate to="/login" /> :
+                    userData?.rol === 'medico' ? <Navigate to="/medico/consulta" replace /> :
+                    <Navigate to="/paciente/consultas" replace />
+                } />
+                <Route path="/medico/consulta" element={isLoggedIn && userData?.rol === 'medico' ? <ConsultaMedica /> : <Navigate to="/login" />} />
+                <Route path="/paciente/consultas" element={isLoggedIn && userData?.rol === 'paciente' ? <MisConsultas /> : <Navigate to="/login" />} />
+
+                {/* Rutas antiguas: se redirigen para no romper enlaces guardados */}
+                <Route path="/cita" element={<Navigate to="/horarios" replace />} />
+                <Route path="/recomendacion" element={<Navigate to="/consulta" replace />} />
                 <Route path="/sugerencias" element={<Proximamente titulo="Sugerencias" />} />
-                <Route path="/administracion" element={<Proximamente titulo="Panel Administrativo" />} />
                 <Route path="/equipo" element={<Equipo />} />
                 <Route path="*" element={<Proximamente titulo="Página no encontrada" />} />
             </Routes>
