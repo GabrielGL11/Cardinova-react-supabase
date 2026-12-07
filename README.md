@@ -38,7 +38,7 @@ src/
 ### Descripción de las carpetas
 
 * **`src/components/`**
-  Componentes principales de la aplicación, como `FormularioCita`, `MisRegistros`, `TablaCitas` y `DetalleCita`. Todos están desarrollados con **React + TypeScript** (`.tsx`).
+  Componentes principales de la aplicación, como `FormularioCita`, `MisRegistros`, `TablaCitas`, `DetalleCita`, `HorariosMedicos`, `ConsultaMedica` (con `ConsultaCampos`) y `MisConsultas`. Todos están desarrollados con **React + TypeScript** (`.tsx`).
 
 * **`src/context/`**
   Contextos de React que comparten el estado de la sesión del usuario y de las citas entre las pantallas.
@@ -47,7 +47,7 @@ src/
   Estructura general y páginas de la aplicación: navegación, pie de página, inicio, inicio de sesión y registro de pacientes.
 
 * **`src/lib/`**
-  Cliente de Supabase, interfaces, tipos de datos y funciones auxiliares. `validadores.ts` contiene la validación de cédula (10 dígitos) y la disponibilidad del médico por día; sus pruebas están en `validadores.test.ts`.
+  Cliente de Supabase, interfaces, tipos de datos y funciones auxiliares. `consultas.ts` contiene el acceso a la tabla `consultas`. `validadores.ts` contiene la validación de cédula (10 dígitos) y la disponibilidad del médico por día; sus pruebas están en `validadores.test.ts`.
 
 * **`src/styles/`**
   Hojas de estilo CSS organizadas por componente.
@@ -61,8 +61,16 @@ src/
 * 🏥 **Información completa del médico**, incluyendo ciudad y hospital.
 * 👥 **Roles de paciente y médico**, cada uno con sus propias pantallas.
 * 🔄 **Actualización del estado de las citas** con datos guardados en Supabase.
+* 🕒 **Horarios de atención de todos los médicos** (pestaña *Horarios Médicos*, pública): una tarjeta por médico con especialidad, hospital, ciudad y horarios por día; búsqueda por nombre y filtro por especialidad.
+* 🩺 **Consulta médica** (pestaña *Consulta Médica*, rol médico): el médico elige uno de sus pacientes (los que tienen citas con él) y completa antecedentes, hallazgos actuales, diagnóstico, exámenes y medicamentos.
+  * Se llena seleccionando etiquetas (por ejemplo náuseas, fatiga, gastritis) y se puede agregar otras con **+ Agregar**.
+  * En *Exámenes* se indica el tipo de examen y si es **en ayunas** o no.
+  * En *Medicamentos* se indica la **cantidad** (por ejemplo 500 mg o 1 g), cada cuánto y por cuántos días.
+  * Se puede guardar como **borrador** (el paciente no lo ve) o **enviar** al paciente. El diagnóstico es obligatorio para enviar.
+  * Cada cita tiene **una sola consulta**: si ya se envió, al elegir esa cita se edita la misma en lugar de crear otra.
+* 📬 **Mis Consultas** (rol paciente): el paciente ve únicamente las consultas que su médico ya le envió, nunca los borradores.
 * 🔐 **Contraseñas almacenadas con hash** (pgcrypto) en la base de datos.
-* 🚧 **Secciones en construcción** con mensaje "Próximamente".
+* 🚧 **Sección en construcción** (*Sugerencias*) con mensaje "Próximamente".
 * 🧪 **Pruebas automáticas** (9 pruebas con Vitest) ejecutadas en cada cambio.
 * 📄 **Código documentado**, con comentarios para facilitar el mantenimiento.
 
@@ -91,13 +99,19 @@ VITE_SUPABASE_KEY=tu_clave_publishable
 
 > Usa únicamente la clave pública (*anon* o *publishable*). Nunca pongas una clave `service_role` o `sb_secret_` en el frontend. El archivo `.env` está en `.gitignore` y no se debe subir al repositorio.
 
-### 3. Iniciar el servidor de desarrollo
+### 3. Preparar la base de datos
+
+Las consultas médicas se guardan en la tabla `consultas`. Ejecuta **una sola vez** el archivo `supabase-consultas.sql` en **Supabase → SQL Editor**. Crea la tabla, sus índices y la política de acceso para la clave pública. Sin esta tabla, la pestaña *Consulta Médica* muestra un error al cargar.
+
+> **Limitación conocida:** que solo el médico y su paciente vean cada consulta lo controla la aplicación, no la base de datos. Como se usa la clave pública de Supabase, una persona con conocimientos técnicos podría consultar la tabla directamente. Para datos reales se necesitaría Row Level Security con autenticación de Supabase.
+
+### 4. Iniciar el servidor de desarrollo
 
 ```bash
 npm run dev
 ```
 
-### 4. Abrir la aplicación
+### 5. Abrir la aplicación
 
 Abre el navegador en la dirección que muestra la consola, normalmente:
 

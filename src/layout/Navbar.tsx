@@ -74,10 +74,18 @@ export const Navbar = () => {
                         )}
 
                         {/* 4. RECURSOS Y AYUDA */}
-                        <li><Link to="/cita">Cita Médica</Link></li>
-                        <li><Link to="/recomendacion">Recomendaciones</Link></li>
+                        <li><Link to="/horarios">Horarios Médicos</Link></li>
+                        <li>
+                            <Link to="#" onClick={(e) => {
+                                e.preventDefault();
+                                if (!isLoggedIn) {
+                                    setMensajeAviso("Acceso denegado: Primero debe iniciar sesión.");
+                                } else {
+                                    navigate("/consulta"); // redirige según el rol: médico o paciente
+                                }
+                            }}>{userRole === 'medico' ? 'Consulta Médica' : 'Mis Consultas'}</Link>
+                        </li>
                         <li><Link to="/sugerencias">Sugerencias</Link></li>
-                        <li><Link to="/administracion">Panel Administrativo</Link></li>
                         <li><Link to="/equipo">Equipo</Link></li>
                     </ul>
                 </div>
