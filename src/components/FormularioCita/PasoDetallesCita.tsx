@@ -15,7 +15,7 @@ interface PropsPasoDetalles {
     setMotivoOtros: (s: string) => void;
     tipoAtencion: 'Presencial' | 'Virtual';
     setTipoAtencion: (t: 'Presencial' | 'Virtual') => void;
-    horariosDisponibles: { dia: string }[]; 
+    horariosDisponibles: any[]; 
     horasFiltradas: string[];   
     esDiaValido: (f: string) => boolean;
     onAtras: () => void;

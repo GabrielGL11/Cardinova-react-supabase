@@ -84,26 +84,3 @@ export interface FiltrosBusqueda {
     hospital: string;
     id_medico: string;
 }
-
-// -- CONSULTAS MÉDICAS (tabla 'consultas') --
-// El médico registra la consulta de un paciente y, cuando está lista, la envía.
-// Mientras 'enviada' sea false es un borrador que solo ve el médico.
-export interface Consulta {
-    id_consulta: string;
-    id_medico: string;
-    id_paciente: string;
-    id_cita: string | null;
-    antecedentes: string;
-    hallazgos: string;
-    diagnostico: string;
-    examenes: string;
-    medicamentos: string;
-    enviada: boolean;
-    fecha_envio: string | null;
-    created_at: string;
-}
-
-export type CamposConsulta = Pick<
-    Consulta,
-    'antecedentes' | 'hallazgos' | 'diagnostico' | 'examenes' | 'medicamentos'
->;

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { validarCedula } from '../lib/validadores';
 import '../styles/Layout.css';
 
 export function RegistroPaciente() {
@@ -23,11 +22,6 @@ export function RegistroPaciente() {
     const handleRegistro = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-
-        if (!validarCedula(formData.cedula.trim())) {
-            setError('La cédula debe tener exactamente 10 dígitos numéricos');
-            return;
-        }
 
         if (formData.password !== formData.confirmar) {
             setError('Las contraseñas no coinciden');
@@ -64,10 +58,9 @@ export function RegistroPaciente() {
             alert('Cuenta creada exitosamente');
             navigate('/login');
 
-        } catch (err) {
+        } catch (err: any) {
             console.error("Error capturado:", err);
-            const mensaje = err instanceof Error ? err.message : 'Verifica que no exista el correo/cédula';
-            setError(`Error: ${mensaje}`);
+            setError(`Error: ${err.message || 'Verifica que no exista el correo/cédula'}`);
         }
     };
 
@@ -85,20 +78,20 @@ export function RegistroPaciente() {
 
                     <div className="grid-container">
                         <div>
-                            <label htmlFor="nombres">Nombre:</label>
+                            <label htmlFor="nombres">Nombres:</label>
                             <input type="text" id="nombres" required 
                                 value={formData.nombres} onChange={(e) => setFormData({...formData, nombres: e.target.value})} />
                         </div>
                         <div>
-                            <label htmlFor="apellidos">Apellido:</label>
+                            <label htmlFor="apellidos">Apellidos:</label>
                             <input type="text" id="apellidos" required 
                                 value={formData.apellidos} onChange={(e) => setFormData({...formData, apellidos: e.target.value})} />
                         </div>
                     </div>
 
                     <label htmlFor="cedula">Cédula de identidad:</label>
-                    <input type="text" id="cedula" inputMode="numeric" maxLength={10} pattern="\d{10}" required 
-                        value={formData.cedula} onChange={(e) => setFormData({...formData, cedula: e.target.value.replace(/\D/g, '')})} />
+                    <input type="text" id="cedula" maxLength={10} required 
+                        value={formData.cedula} onChange={(e) => setFormData({...formData, cedula: e.target.value})} />
 
                     <label htmlFor="correo">Correo electrónico:</label>
                     <input type="email" id="correo" required 

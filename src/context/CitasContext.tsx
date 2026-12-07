@@ -1,7 +1,6 @@
 import { createContext, useState, type ReactNode, useEffect, useCallback } from 'react';
 import { type Cita, type CitaCompleta } from '../lib/tipos'; 
 import { useAuth } from './AuthContext';
-import { esCitaDuplicada } from '../lib/validadores';
 
 interface CitasContextType {
     citas: CitaCompleta[];
@@ -11,7 +10,6 @@ interface CitasContextType {
     setCitaEditando: (cita: CitaCompleta | null) => void;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const CitasContext = createContext<CitasContextType | undefined>(undefined);
 
 export const CitasProvider = ({ children }: { children: ReactNode }) => {
@@ -23,9 +21,9 @@ export const CitasProvider = ({ children }: { children: ReactNode }) => {
     const URL_BASE = import.meta.env.VITE_SUPABASE_URL;
     const API_KEY = import.meta.env.VITE_SUPABASE_KEY;
 
-    // Solo pide las citas y las devuelve (null si algo falla)
-    const obtenerCitas = useCallback(async (): Promise<CitaCompleta[] | null> => {
+    const fetchCitas = useCallback(async () => {
         try {
+            // CORRECCIÓN: Solicitamos la tabla relacionada 'horarios_medico'
             const selectQuery = "*,pacientes(id_paciente,id_usuario,usuarios(nombre,apellido)),medicos(id_medico,id_usuario,especialidad,horarios_medico(dia,hora),usuarios(nombre,apellido))";
             
             const response = await fetch(
@@ -41,35 +39,22 @@ export const CitasProvider = ({ children }: { children: ReactNode }) => {
             
             if (response.ok) {
                 const data = await response.json();
-                return data || [];
+                setCitas(data || []);
+            } else {
+                console.error("Error en Supabase:", await response.text());
             }
-            console.error("Error en Supabase:", await response.text());
         } catch (error) {
             console.error("Error al cargar citas:", error);
         }
-        return null;
     }, [URL_BASE, API_KEY]);
 
-    // Recarga manual (después de agregar o actualizar)
-    const recargarCitas = async () => {
-        const data = await obtenerCitas();
-        if (data) setCitas(data);
-    };
-
-    // Carga inicial cuando hay un usuario logueado
     useEffect(() => {
-        if (!userData) return;
-        let activo = true;
-        obtenerCitas().then(data => {
-            if (activo && data) setCitas(data);
-        });
-        return () => { activo = false; };
-    }, [obtenerCitas, userData]);
+        if (userData) {
+            fetchCitas(); 
+        }
+    }, [fetchCitas, userData]);
 
     const agregarCita = async (nuevaCita: Cita) => {
-        if (esCitaDuplicada(nuevaCita, citas)) {
-            throw new Error('Ya existe una cita con este médico en esa fecha y hora');
-        }
         const response = await fetch(`${URL_BASE}/rest/v1/citas`, {
             method: 'POST',
             headers: {
@@ -80,17 +65,14 @@ export const CitasProvider = ({ children }: { children: ReactNode }) => {
             },
             body: JSON.stringify(nuevaCita)
         });
-        if (!response.ok) throw new Error(await response.text());
-        await recargarCitas();
+        if (response.ok) await fetchCitas();
     };
 
     const actualizarCita = async (citaActualizada: CitaCompleta) => {
-        // Quitamos las relaciones antes de enviar el PATCH
-        const citaPura: Record<string, unknown> = { ...citaActualizada };
-        delete citaPura.medicos;
-        delete citaPura.pacientes;
+        // Excluimos las relaciones antes de enviar el patch
+        const { medicos, pacientes, ...citaPura } = citaActualizada;
         
-        const response = await fetch(`${URL_BASE}/rest/v1/citas?id_cita=eq.${citaActualizada.id_cita}`, {
+        const response = await fetch(`${URL_BASE}/rest/v1/citas?id_cita=eq.${citaPura.id_cita}`, {
             method: 'PATCH',
             headers: {
                 'apikey': API_KEY,
@@ -102,7 +84,7 @@ export const CitasProvider = ({ children }: { children: ReactNode }) => {
         });
         
         if (response.ok) {
-            await recargarCitas();
+            await fetchCitas();
             setCitaEditando(null);
         }
     };
