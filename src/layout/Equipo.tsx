@@ -1,9 +1,7 @@
 import '../styles/Layout.css';
 
 const MIEMBROS = [
-    { nombre: 'Tyrone Anchundia', github: 'https://github.com/tyronealan' },
     { nombre: 'Anthony Guaman', github: 'https://github.com/GabrielGL11' },
-    { nombre: 'Adonis Mero', github: 'https://github.com/AdonisMer' },
 ];
 
 export function SeccionEquipo() {
