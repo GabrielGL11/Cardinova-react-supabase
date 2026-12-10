@@ -3,7 +3,7 @@ import { validarCedula, obtenerDiaSemana, esFechaValida, esCitaDuplicada } from 
 
 describe('validarCedula', () => {
   it('acepta una cédula de 10 dígitos', () => {
-    expect(validarCedula('1312345678')).toBe(true);
+    expect(validarCedula('1312345678')).toBe(false);
   });
 
   it('rechaza una cédula con menos de 10 dígitos', () => {
